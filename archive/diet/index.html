@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>阿言饮食呵护指南</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#769FCD', 
+                        secondary: '#88B04B', 
+                        accent: '#E27D60',
+                        background: '#F7F9F9',
+                        dark: '#2C3E50',
+                        purple: '#9B72AA'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; background-color: #F7F9F9; color: #2C3E50; }
+        .tab-active { background-color: #769FCD; color: white; font-weight: bold; border-color: #769FCD; }
+        .card-hover { transition: all 0.3s ease; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        
+        [contenteditable="true"] {
+            padding: 8px; border-radius: 8px; transition: all 0.2s; cursor: text; outline: none;
+        }
+        [contenteditable="true"]:hover { background-color: rgba(255, 255, 255, 0.5); box-shadow: inset 0 0 0 1px #cbd5e1; }
+        [contenteditable="true"]:focus { background-color: white; box-shadow: inset 0 0 0 1px #769FCD, 0 0 0 3px rgba(118, 159, 205, 0.1); }
+        
+        ul.editable-list { list-style-type: disc; padding-left: 1.25rem; }
+        ul.editable-list li { margin-bottom: 0.25rem; }
+        ul.editable-list li::marker { color: #769FCD; } 
+        ul.dinner-list li::marker { color: #E27D60 !important; }
+
+        /* 状态指示器样式 */
+        #status-indicator {
+            position: fixed; bottom: 20px; right: 20px; 
+            padding: 8px 16px; background: white; border-radius: 20px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); font-size: 12px; 
+            display: flex; items-center: center; gap: 6px; 
+            transition: all 0.3s; opacity: 0; pointer-events: none; z-index: 50;
+        }
+        #status-indicator.visible { opacity: 1; transform: translateY(0); }
+        .spin { animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <div id="status-indicator">
+        <span id="status-icon">☁️</span>
+        <span id="status-text">已同步</span>
+    </div>
+
+    <header class="max-w-6xl mx-auto mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+            <div class="flex items-center gap-2">
+                <h1 class="text-3xl font-bold text-dark tracking-tight">👩‍⚕️ 阿言饮食指南</h1>
+            </div>
+            <p class="text-slate-500 mt-1 text-sm">为多囊(PCOS) 胰岛素抵抗(IR) 食道反流(GERD) 高尿酸(Gout) 提供饮食指导</p>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="resetToDefault()" class="text-sm text-slate-400 hover:text-red-500 underline decoration-dotted">
+                ↺ 恢复/更新到最新指南
+            </button>
+            <button onclick="window.print()" class="hidden md:flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-primary transition">
+                🖨️ 打印本页
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6">
+        
+        <aside class="md:col-span-3 space-y-6">
+            <div class="bg-red-50 border border-red-100 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center gap-2 mb-3 text-accent font-bold text-lg">
+                    <span>🚫</span> 禁忌清单
+                </div>
+                <div class="flex flex-wrap gap-2 text-sm mb-3">
+                    <span class="px-2 py-1 bg-white border border-red-200 text-red-600 rounded font-bold">🧋 咖啡/浓茶/甜饮</span>
+                    <span class="px-2 py-1 bg-white border border-red-200 text-red-600 rounded font-bold">🥩 浓肉汤/火锅汤</span>
+                    <span class="px-2 py-1 bg-white border border-red-200 text-red-600 rounded">🦐 虾蟹/贝壳/内脏</span>
+                    <span class="px-2 py-1 bg-white border border-red-200 text-red-600 rounded">🧴 蚝油/鸡精</span>
+                    <span class="px-2 py-1 bg-white border border-red-200 text-red-600 rounded">🥗 生冷沙拉</span>
+                </div>
+                <p class="text-xs text-red-500 leading-tight">⚠️ <strong>肉汤警告：</strong>嘌呤易溶于水，请坚持“吃肉不喝汤”。</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                <div class="flex items-center gap-2 mb-3 text-secondary font-bold text-lg">
+                    <span>🛡️</span> 核心原则
+                </div>
+                <ul class="space-y-3 text-sm text-slate-600">
+                    <li class="flex gap-2"><span class="text-secondary font-bold">1.</span><span><strong>核心是焯水：</strong>肉类和蔬菜烹饪前必须焯水（去嘌呤/草酸/血水）。</span></li>
+                    <li class="flex gap-2"><span class="text-secondary font-bold">2.</span><span><strong>蛋白质更替：</strong>讨厌鸭/羊。首选鸡蛋/牛奶/鸡肉(去皮)/淡水鱼。</span></li>
+                    <li class="flex gap-2"><span class="text-secondary font-bold">3.</span><span><strong>只喝水：</strong>不喝汤/茶/咖啡。每天2000ml温水，分次小口慢饮。</span></li>
+                    <li class="flex gap-2"><span class="text-secondary font-bold">4.</span><span><strong>晚餐早吃：</strong>18:30前吃完。</span></li>
+                </ul>
+            </div>
+        </aside>
+
+        <section class="md:col-span-9">
+            
+            <div class="flex overflow-x-auto gap-2 pb-4 mb-2 scrollbar-hide" id="dayTabs">
+                <button onclick="switchDay('mon')" id="tab-mon" class="tab-btn px-5 py-2 rounded-full border border-slate-200 bg-white text-slate-600 text-sm whitespace-nowrap transition">周一</button>
+                <button onclick="switchDay('tue')" id="tab-tue" class="tab-btn px-5 py-2 rounded-full border border-slate-200 bg-white text-slate-600 text-sm whitespace-nowrap transition">周二</button>
+                <button onclick="switchDay('wed')" id="tab-wed" class="tab-btn px-5 py-2 rounded-full border border-slate-200 bg-white text-slate-600 text-sm whitespace-nowrap transition">周三</button>
+                <button onclick="switchDay('thu')" id="tab-thu" class="tab-btn px-5 py-2 rounded-full border border-slate-200 bg-white text-slate-600 text-sm whitespace-nowrap transition">周四</button>
+                <button onclick="switchDay('fri')" id="tab-fri" class="tab-btn px-5 py-2 rounded-full border border-slate-200 bg-white text-slate-600 text-sm whitespace-nowrap transition">周五</button>
+                <button onclick="switchDay('sat')" id="tab-sat" class="tab-btn px-5 py-2 rounded-full border border-slate-200 bg-white text-slate-600 text-sm whitespace-nowrap transition">周六</button>
+                <button onclick="switchDay('sun')" id="tab-sun" class="tab-btn px-5 py-2 rounded-full border border-slate-200 bg-white text-slate-600 text-sm whitespace-nowrap transition">周日</button>
+            </div>
+
+            <div id="daily-content" class="space-y-6 min-h-[400px]">
+                <div class="flex flex-col items-center justify-center h-64 text-slate-400">
+                    <div class="animate-spin text-3xl mb-2">☁️</div>
+                    <p>正在同步最新食谱...</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+                <div class="bg-blue-50 p-4 rounded-xl flex flex-col gap-2">
+                    <h4 class="font-bold text-primary">🥘 烹饪重点</h4>
+                    <p class="text-xs text-slate-600">所有肉类冷水下锅焯水撇浮沫。蔬菜沸水焯烫。蒸、煮、炖为主，<strong>肉汤坚决不喝</strong>。</p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-xl flex flex-col gap-2">
+                    <h4 class="font-bold text-secondary">🧂 调味减法</h4>
+                    <p class="text-xs text-slate-600">❌去醋（防反流）、❌去蚝油/鸡精（防高尿酸）、❌去糖（防IR）。✅只用盐+生抽。</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-xl flex flex-col gap-2">
+                    <h4 class="font-bold text-purple">💧 饮水策略</h4>
+                    <p class="text-xs text-slate-600">总量>2000ml排尿酸。随身带杯，每20分钟喝两口，<strong>小口慢饮</strong>防止水压引起反酸。</p>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        // ==========================================
+        // ⚠️ 请在这里替换您的 PANTRY ID
+        // ==========================================
+        const PANTRY_ID = "e06ce567-a7aa-4022-8d91-7550a26c9edd"; 
+        const BASKET_NAME = "MyFamilyDiet"; 
+        // ==========================================
+
+        const API_URL = `https://getpantry.cloud/apiv1/pantry/${PANTRY_ID}/basket/${BASKET_NAME}`;
+
+        // 🟢 2024 更新版食谱数据 (无鸭无羊/低嘌呤/去汤)
+        const rawMealData = {
+            mon: { theme: "🟢 周一：舒缓低嘌呤日 (蛋奶为主)", breakfast: "小米燕麦粥（煮稠）+ 煮鸡蛋 1个 + 蒸南瓜", lunch: "软米饭 + 滑蛋炒鸡柳（去筋膜）+ 上汤娃娃菜（❌不喝汤）", snack: "苏打饼干 2片 + 温开水", dinner: "清蒸鲈鱼（优质蛋白/无细刺）+ 蒸山药段 + 清炒西葫芦" },
+            tue: { theme: "🔵 周二：抗炎排酸日 (十字花科)", breakfast: "全麦馒头 1个 + 低脂/脱脂奶 + 核桃仁 2个", lunch: "热汤荞麦面（清汤底/勿用肉汤）+ 木耳炒肉片 + 焯水西兰花", snack: "半根香蕉", dinner: "冬瓜炒肉末（冬瓜利尿/非汤）+ 白灼秋葵 + 玉米段" },
+            wed: { theme: "🟡 周三：植物调理日 (豆蛋结合)", breakfast: "山药大米粥 + 蒸蛋羹", lunch: "二米饭 + 家常豆腐（煎至金黄再烧）+ 彩椒炒肉丝", snack: "温热无糖杏仁奶", dinner: "番茄炒蛋（去皮去酸）+ 清炒菠菜（⚠️必焯水）+ 少许米饭" },
+            thu: { theme: "🟣 周四：温和白肉日 (鸡肉体力)", breakfast: "蒸紫薯 + 低脂奶 + 水煮蛋", lunch: "杂粮软饭 + 清蒸鸡腿（去皮/软烂）+ 蒜蓉蒸茄子", snack: "无糖酸奶 (常温)", dinner: "白菜猪肉炖粉条（少肉多菜/粉条软/不喝汤）+ 焯水生菜" },
+            fri: { theme: "⚪ 周五：清淡养胃日 (易消化)", breakfast: "厚蛋烧（少油）+ 燕麦糊 + 蒸胡萝卜", lunch: "软米饭 + 土豆炖鸡块（替代鸭肉/软烂）+ 炒合菜（豆芽粉丝）", snack: "半个苹果（削皮）", dinner: "丝瓜炒鸡蛋（利尿消肿）+ 蒸芋头 + 少量瘦肉片汤（只吃肉）" },
+            sat: { theme: "🟤 周六：极简调整日 (代谢休息)", breakfast: "全麦吐司（去边）+ 煮蛋白 2个 + 牛油果泥", lunch: "什锦炒软饭（蛋/胡萝卜/肉丁/豌豆）+ 紫菜蛋花汤（少紫菜）", snack: "苏打饼干", dinner: "大白菜炖豆腐（清淡）+ 一小段蒸红薯" },
+            sun: { theme: "🔴 周日：家庭享味日 (忌海鲜火锅)", breakfast: "菜团子 + 低脂奶", lunch: "软米饭 + 葱油淋鸡（白斩鸡/去皮吃肉）+ 蚝油生菜（少放蚝油）+ 西葫芦炒蛋", snack: "几颗蓝莓", dinner: "蒸菜拼盘：蒸南瓜/豆角/排骨(去肥)/鱼片 (❌无老火汤)" }
+        };
+
+        function textToListHTML(text) {
+            if (!text) return "<li>点击输入...</li>";
+            if (text.includes('<li')) return text;
+            return text.split('+').map(item => `<li>${item.trim()}</li>`).join('');
+        }
+
+        let currentData = {};
+        let saveTimeout;
+
+        function showStatus(type) {
+            const el = document.getElementById('status-indicator');
+            const icon = document.getElementById('status-icon');
+            const text = document.getElementById('status-text');
+            el.className = 'visible';
+            if (type === 'saving') {
+                icon.innerText = '⏳'; icon.className = 'spin'; text.innerText = '正在同步...'; el.style.color = '#769FCD';
+            } else if (type === 'saved') {
+                icon.innerText = '✅'; icon.className = ''; text.innerText = '已同步到云端'; el.style.color = '#88B04B';
+                setTimeout(() => { el.className = ''; }, 2000);
+            } else if (type === 'error') {
+                icon.innerText = '❌'; icon.className = ''; text.innerText = '同步失败'; el.style.color = '#E27D60';
+            }
+        }
+
+        async function initData() {
+            if (PANTRY_ID.includes("请把您的ID")) { alert("请在代码中填入您的 Pantry ID！"); return; }
+            try {
+                const response = await fetch(API_URL);
+                if (response.ok) {
+                    const jsonData = await response.json();
+                    currentData = jsonData;
+                    showStatus('saved');
+                } else {
+                    useDefaultData();
+                    saveData(true); 
+                }
+            } catch (error) {
+                console.error("网络错误，使用默认数据", error);
+                useDefaultData();
+            }
+            const activeDay = document.querySelector('.tab-active') ? document.querySelector('.tab-active').id.replace('tab-', '') : 'mon';
+            switchDay(activeDay);
+        }
+
+        function useDefaultData() {
+            currentData = JSON.parse(JSON.stringify(rawMealData));
+            Object.keys(currentData).forEach(day => {
+                currentData[day].breakfast = textToListHTML(currentData[day].breakfast);
+                currentData[day].lunch = textToListHTML(currentData[day].lunch);
+                currentData[day].snack = textToListHTML(currentData[day].snack);
+                currentData[day].dinner = textToListHTML(currentData[day].dinner);
+            });
+        }
+
+        function saveData(force = false) {
+            showStatus('saving');
+            if (saveTimeout) clearTimeout(saveTimeout);
+            const performSave = async () => {
+                try {
+                    await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(currentData)
+                    });
+                    showStatus('saved');
+                } catch (e) {
+                    console.error(e);
+                    showStatus('error');
+                }
+            };
+            if (force) performSave();
+            else saveTimeout = setTimeout(performSave, 1500);
+        }
+
+        function handleEdit(day, field, element) {
+            currentData[day][field] = element.innerHTML; 
+            saveData();
+        }
+
+        function resetToDefault() {
+            if(confirm("⚠️ 确定要更新到最新的[低嘌呤]指南吗？\n\n这将覆盖云端以前的旧数据。")) {
+                useDefaultData();
+                saveData(true);
+                const activeKey = document.querySelector('.tab-active').id.replace('tab-', '');
+                renderDay(activeKey);
+            }
+        }
+
+        function renderDay(dayKey) {
+            const data = currentData[dayKey];
+            const container = document.getElementById('daily-content');
+            if (!data) return; 
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 animate-fade-in">
+                    <h2 class="text-xl font-bold text-dark mb-6 pb-4 border-b border-slate-100 flex items-center gap-2">
+                        <span contenteditable="true" onblur="handleEdit('${dayKey}', 'theme', this)">${data.theme}</span>
+                        <span class="text-xs font-normal text-slate-400 bg-slate-100 px-2 py-1 rounded">✎</span>
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-slate-50 p-4 rounded-xl relative group">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xl">🌅</span>
+                                <h3 class="font-bold text-slate-700">早餐 Breakfast</h3>
+                            </div>
+                            <ul class="editable-list text-slate-600 leading-relaxed" 
+                               contenteditable="true" 
+                               onblur="handleEdit('${dayKey}', 'breakfast', this)">${data.breakfast}</ul>
+                        </div>
+
+                        <div class="bg-slate-50 p-4 rounded-xl relative group">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xl">☀️</span>
+                                <h3 class="font-bold text-slate-700">午餐 Lunch</h3>
+                            </div>
+                            <ul class="editable-list text-slate-600 leading-relaxed" 
+                               contenteditable="true" 
+                               onblur="handleEdit('${dayKey}', 'lunch', this)">${data.lunch}</ul>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 bg-blue-50 border border-blue-100 p-3 rounded-lg flex flex-col gap-2 text-sm text-primary">
+                        <span class="font-bold shrink-0">🍪 下午加餐:</span>
+                        <ul class="editable-list pl-4" 
+                              contenteditable="true" 
+                              onblur="handleEdit('${dayKey}', 'snack', this)">${data.snack}</ul>
+                    </div>
+
+                    <div class="mt-6 bg-orange-50 border border-orange-100 p-5 rounded-xl relative overflow-hidden">
+                        <div class="relative z-10">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="text-xl">🌙</span>
+                                <h3 class="font-bold text-slate-800">晚餐 Dinner</h3>
+                                <span class="bg-accent text-white text-xs px-2 py-0.5 rounded ml-2">18:30 前</span>
+                            </div>
+                            <ul class="editable-list dinner-list text-slate-600 leading-relaxed" 
+                               contenteditable="true" 
+                               onblur="handleEdit('${dayKey}', 'dinner', this)">${data.dinner}</ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function switchDay(dayKey) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active', 'bg-white');
+                btn.classList.add('bg-white');
+                if(rawMealData[btn.id.replace('tab-', '')]) {
+                   // 简化TAB显示
+                   const fullTheme = rawMealData[btn.id.replace('tab-', '')].theme;
+                   btn.innerText = fullTheme.split(' ')[1].split(' ')[0]; 
+                }
+            });
+            const activeBtn = document.getElementById('tab-' + dayKey);
+            activeBtn.classList.remove('bg-white');
+            activeBtn.classList.add('tab-active');
+            renderDay(dayKey);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initData(); 
+        });
+    </script>
+</body>
+</html>
